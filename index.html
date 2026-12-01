@@ -36,7 +36,7 @@
       <div class="hero-copy">
         <p class="eyebrow">رفيق الذكر اليومي</p>
         <h1>وفي الذِّكر<br><em>طمأنينة.</em></h1>
-        <p class="hero-text">مساحة هادئة تجمع لك أشهر الأذكار والأدعية في صباحك ومسائك، وفي سفرك ونومك.</p>
+        <p class="hero-text">مساحة هادئة تجمع الأذكار الثابتة بنصوصها الكاملة، في صباحك ومسائك، وفي نومك وسفرك وتفاصيل يومك.</p>
         <div class="hero-actions">
           <a class="primary-button" href="#adhkar">ابدأ وردك اليومي</a>
           <button class="text-button" id="randomDhikr" type="button">ذكر عشوائي <span aria-hidden="true">✦</span></button>
@@ -75,22 +75,29 @@
         </label>
       </div>
 
-      <div class="category-tabs" role="tablist" aria-label="تصنيفات الأذكار">
-        <button class="tab active" type="button" role="tab" aria-selected="true" data-category="all">الكل</button>
-        <button class="tab" type="button" role="tab" aria-selected="false" data-category="morning">الصباح</button>
-        <button class="tab" type="button" role="tab" aria-selected="false" data-category="evening">المساء</button>
-        <button class="tab" type="button" role="tab" aria-selected="false" data-category="travel">السفر</button>
-        <button class="tab" type="button" role="tab" aria-selected="false" data-category="sleep">النوم</button>
-        <button class="tab" type="button" role="tab" aria-selected="false" data-category="general">أدعية جامعة</button>
-        <button class="tab favorites-tab" type="button" role="tab" aria-selected="false" data-category="favorites">المفضلة <span id="favoriteCount">0</span></button>
+      <div class="category-tabs" role="group" aria-label="تصفية الأذكار حسب التصنيف">
+        <button class="tab active" type="button" aria-pressed="true" data-category="all">الكل</button>
+        <button class="tab" type="button" aria-pressed="false" data-category="morning">الصباح</button>
+        <button class="tab" type="button" aria-pressed="false" data-category="evening">المساء</button>
+        <button class="tab" type="button" aria-pressed="false" data-category="sleep">النوم</button>
+        <button class="tab" type="button" aria-pressed="false" data-category="travel">السفر</button>
+        <button class="tab" type="button" aria-pressed="false" data-category="daily">اليوم والليلة</button>
+        <button class="tab" type="button" aria-pressed="false" data-category="prayer">بعد الصلاة</button>
+        <button class="tab" type="button" aria-pressed="false" data-category="general">أدعية جامعة</button>
+        <button class="tab favorites-tab" type="button" aria-pressed="false" data-category="favorites">المفضلة <span id="favoriteCount">٠</span></button>
       </div>
 
-      <div class="cards-grid" id="cardsGrid" aria-live="polite"></div>
+      <div class="results-toolbar">
+        <p id="resultsStatus" role="status" aria-live="polite">جاري تحميل الأذكار…</p>
+        <button class="reset-button" id="resetProgress" type="button">تصفير تقدّم الورد</button>
+      </div>
+      <div class="cards-grid" id="cardsGrid"></div>
       <div class="empty-state" id="emptyState" hidden>
         <span>☾</span>
         <h3>لا توجد نتائج</h3>
         <p>جرّب عبارة أخرى أو اختر تصنيفًا مختلفًا.</p>
       </div>
+      <p class="source-note"><span aria-hidden="true">◈</span> روجعت النصوص بالرجوع إلى كتاب «حصن المسلم من أذكار الكتاب والسنة»، مع إظهار المصدر وعدد التكرار في كل بطاقة.</p>
     </section>
 
     <section class="daily-pause" id="about">
@@ -105,11 +112,12 @@
 
   <footer>
     <a class="brand footer-brand" href="#top"><span class="brand-mark">و</span><span><strong>وِرد</strong><small>سكينةٌ ترافق يومك</small></span></a>
-    <p>جميع الأذكار من القرآن الكريم وصحيح السنّة.</p>
+    <p>نصوص قرآنية وأذكار ثابتة من السنّة، منسّقة لقراءة يومية ميسّرة.</p>
     <p class="copyright">صُنع بمحبة للذاكرين <span aria-hidden="true">♡</span></p>
   </footer>
 
   <button class="back-to-top" type="button" aria-label="العودة إلى الأعلى">↑</button>
+  <script src="data.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
