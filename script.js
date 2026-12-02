@@ -7,6 +7,8 @@ const resultsStatus = document.querySelector('#resultsStatus');
 const resetProgress = document.querySelector('#resetProgress');
 const themeToggle = document.querySelector('.theme-toggle');
 const themeColor = document.querySelector('meta[name="theme-color"]');
+const visitCounter = document.querySelector('#visitCounter');
+const visitCount = document.querySelector('#visitCount');
 const arabicNumber = new Intl.NumberFormat('ar-EG');
 
 let activeCategory = 'all';
@@ -62,6 +64,47 @@ function categoryName(categories) {
 
 function formatCount(value) {
   return arabicNumber.format(value);
+}
+
+async function updateVisitCounter() {
+  if (!visitCounter || !visitCount) return;
+
+  const publishedHost = location.hostname.toLowerCase() === 'omranantkli.github.io';
+  let countedInSession = false;
+  try {
+    countedInSession = sessionStorage.getItem('ward-visit-counted') === '1';
+  } catch {
+    // The counter still works when session storage is unavailable.
+  }
+
+  const action = publishedHost && !countedInSession ? 'hit' : 'get';
+  const endpoint = `https://abacus.jasoncameron.dev/${action}/omranantkli.github.io/azkkar-visits`;
+
+  try {
+    const response = await fetch(endpoint, {
+      cache: 'no-store',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer'
+    });
+    if (!response.ok) throw new Error(`counter request failed: ${response.status}`);
+
+    const data = await response.json();
+    const value = Number(data.value);
+    if (!Number.isFinite(value) || value < 0) throw new Error('invalid counter value');
+
+    if (action === 'hit') {
+      try { sessionStorage.setItem('ward-visit-counted', '1'); } catch { /* no-op */ }
+    }
+
+    const formattedValue = formatCount(value);
+    visitCount.textContent = formattedValue;
+    visitCounter.setAttribute('aria-label', `عدد زيارات موقع وِرد: ${formattedValue}`);
+    visitCounter.classList.remove('is-unavailable');
+  } catch {
+    visitCount.textContent = '—';
+    visitCounter.setAttribute('aria-label', 'تعذّر عرض عدد زيارات موقع وِرد حاليًا');
+    visitCounter.classList.add('is-unavailable');
+  }
 }
 
 function progressLabel(item, count) {
@@ -251,3 +294,4 @@ backToTop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' 
 
 validateData();
 renderCards();
+updateVisitCounter();
