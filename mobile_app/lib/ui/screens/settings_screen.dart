@@ -4,6 +4,7 @@ import '../../core/arabic_utils.dart';
 import '../../core/ward_theme.dart';
 import '../../state/app_controller.dart';
 import '../widgets/ward_widgets.dart';
+import 'about_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({required this.controller, super.key});
@@ -387,8 +388,35 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 28),
-          const SectionTitle(title: 'عن التطبيق'),
+          const SectionTitle(title: 'حول وِرد'),
           const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              minTileHeight: 78,
+              leading: Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: scheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  Icons.person_outline_rounded,
+                  color: scheme.onPrimaryContainer,
+                ),
+              ),
+              title: const Text('من نحن'),
+              subtitle: const Text('تعرّف إلى صاحب فكرة وِرد ورسالته'),
+              trailing: const Icon(Icons.arrow_back_ios_new_rounded, size: 16),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 14),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -424,7 +452,7 @@ class SettingsScreen extends StatelessWidget {
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
                             Text(
-                              'الإصدار ١٫١٫٠',
+                              'الإصدار ١٫٢٫٠',
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                           ],

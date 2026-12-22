@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/ward_theme.dart';
 import 'state/app_controller.dart';
 import 'ui/home_shell.dart';
+import 'ui/screens/welcome_screen.dart';
 
 class WardApp extends StatelessWidget {
   const WardApp({required this.controller, super.key});
@@ -38,7 +39,9 @@ class WardApp extends StatelessWidget {
               ),
             );
           },
-          home: HomeShell(controller: controller),
+          home: controller.hasSeenWelcome
+              ? HomeShell(controller: controller)
+              : WelcomeScreen(onStart: controller.completeWelcome),
         );
       },
     );

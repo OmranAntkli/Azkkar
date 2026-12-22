@@ -35,6 +35,7 @@ class AppController extends ChangeNotifier {
   static const _tasbeehPhraseKey = 'ward_app_tasbeeh_phrase_v1';
   static const _tasbeehCountKey = 'ward_app_tasbeeh_count_v1';
   static const _tasbeehGoalKey = 'ward_app_tasbeeh_goal_v1';
+  static const _welcomeSeenKey = 'ward_app_welcome_seen_v1';
 
   static const tasbeehPhrases = <String>[
     'سبحان الله',
@@ -71,6 +72,7 @@ class AppController extends ChangeNotifier {
   String tasbeehPhrase = tasbeehPhrases.first;
   int tasbeehCount = 0;
   int tasbeehGoal = 33;
+  bool hasSeenWelcome = false;
 
   static Future<AppController> bootstrap() async {
     final repository = const AdhkarRepository();
@@ -87,9 +89,14 @@ class AppController extends ChangeNotifier {
   }
 
   @visibleForTesting
-  static Future<AppController> preview() async {
+  static Future<AppController> preview({bool hasSeenWelcome = true}) async {
     final items = await const AdhkarRepository().load();
-    return AppController._(items: items, clock: () => DateTime(2026, 1, 1, 9));
+    final controller = AppController._(
+      items: items,
+      clock: () => DateTime(2026, 1, 1, 9),
+    );
+    controller.hasSeenWelcome = hasSeenWelcome;
+    return controller;
   }
 
   DateTime get currentTime => _clock();
@@ -215,6 +222,16 @@ class AppController extends ChangeNotifier {
     final preferences = _preferences;
     if (preferences != null) {
       unawaited(preferences.setBool(_arabicDigitsKey, value));
+    }
+  }
+
+  void completeWelcome() {
+    if (hasSeenWelcome) return;
+    hasSeenWelcome = true;
+    notifyListeners();
+    final preferences = _preferences;
+    if (preferences != null) {
+      unawaited(preferences.setBool(_welcomeSeenKey, true));
     }
   }
 
@@ -383,6 +400,7 @@ class AppController extends ChangeNotifier {
     quietEndHour = ((await preferences.getInt(_quietEndKey)) ?? 7).clamp(0, 23);
     notificationVibration =
         (await preferences.getBool(_notificationVibrationKey)) ?? true;
+    hasSeenWelcome = (await preferences.getBool(_welcomeSeenKey)) ?? false;
     final savedTasbeehPhrase = await preferences.getString(_tasbeehPhraseKey);
     if (savedTasbeehPhrase != null &&
         tasbeehPhrases.contains(savedTasbeehPhrase)) {
