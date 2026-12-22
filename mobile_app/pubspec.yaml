@@ -1,0 +1,45 @@
+name: ward_app
+description: "وِرد — تطبيق عربي للأذكار اليومية يعمل دون اتصال."
+publish_to: 'none'
+version: 1.1.0+2
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_local_notifications: ^22.3.3
+  flutter_timezone: ^5.1.1
+  share_plus: ^13.3.1
+  shared_preferences: ^2.5.6
+  timezone: ^0.11.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/data/adhkar.json
+  fonts:
+    - family: NotoKufiArabic
+      fonts:
+        - asset: assets/fonts/NotoKufiArabic.ttf
+          weight: 100
+        - asset: assets/fonts/NotoKufiArabic.ttf
+          weight: 400
+        - asset: assets/fonts/NotoKufiArabic.ttf
+          weight: 700
+        - asset: assets/fonts/NotoKufiArabic.ttf
+          weight: 900
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/Amiri-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Amiri-Bold.ttf
+          weight: 700

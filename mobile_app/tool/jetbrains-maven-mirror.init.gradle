@@ -1,0 +1,30 @@
+// Build-environment fallback for networks that block Maven Central directly.
+// Pass with: gradlew --init-script ../tool/jetbrains-maven-mirror.init.gradle
+def centralMirror = 'https://cache-redirector.jetbrains.com/repo1.maven.org/maven2'
+def pluginPortalMirror = 'https://cache-redirector.jetbrains.com/plugins.gradle.org/m2'
+def googleMirror = 'https://maven.aliyun.com/repository/google'
+
+beforeSettings { settings ->
+    settings.pluginManagement.repositories {
+        maven { url = uri(pluginPortalMirror) }
+        maven { url = uri(centralMirror) }
+        maven { url = uri(googleMirror) }
+        google()
+        gradlePluginPortal()
+    }
+    settings.dependencyResolutionManagement.repositories {
+        maven { url = uri(centralMirror) }
+        maven { url = uri(googleMirror) }
+    }
+}
+
+// Some Flutter plugins still declare their own legacy buildscript repositories.
+// Put the mirrors first for every project so those classpaths never need the
+// directly-blocked Maven Central endpoint on restricted networks.
+beforeProject { project ->
+    project.buildscript.repositories {
+        maven { url = uri(centralMirror) }
+        maven { url = uri(pluginPortalMirror) }
+        maven { url = uri(googleMirror) }
+    }
+}
