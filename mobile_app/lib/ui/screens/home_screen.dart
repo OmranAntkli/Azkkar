@@ -20,7 +20,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onBrowse;
 
   WardCategory get _currentCategory {
-    final hour = DateTime.now().hour;
+    final hour = controller.currentTime.hour;
     return hour >= 4 && hour < 16 ? WardCategory.morning : WardCategory.evening;
   }
 
@@ -107,7 +107,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 30),
                 Text(
-                  greetingFor(DateTime.now()),
+                  greetingFor(controller.currentTime),
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 const SizedBox(height: 8),

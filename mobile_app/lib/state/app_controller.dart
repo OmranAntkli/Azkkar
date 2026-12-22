@@ -14,7 +14,12 @@ import '../services/notification_service.dart';
 enum NotificationToggleResult { enabled, disabled, denied, unavailable }
 
 class AppController extends ChangeNotifier {
-  AppController._({required this.items, this.notifications, this._preferences});
+  AppController._({
+    required this.items,
+    this.notifications,
+    this._preferences,
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
 
   static const _favoritesKey = 'ward_app_favorites_v1';
   static const _countsKey = 'ward_app_counts_v1';
@@ -50,6 +55,7 @@ class AppController extends ChangeNotifier {
   final List<Dhikr> items;
   final SharedPreferencesAsync? _preferences;
   final NotificationService? notifications;
+  final DateTime Function() _clock;
   final Set<String> _favorites = <String>{};
   final Map<String, int> _counts = <String, int>{};
 
@@ -83,8 +89,10 @@ class AppController extends ChangeNotifier {
   @visibleForTesting
   static Future<AppController> preview() async {
     final items = await const AdhkarRepository().load();
-    return AppController._(items: items);
+    return AppController._(items: items, clock: () => DateTime(2026, 1, 1, 9));
   }
+
+  DateTime get currentTime => _clock();
 
   List<Dhikr> itemsFor(WardCategory category) => List<Dhikr>.unmodifiable(
     items.where((item) => item.categories.contains(category.key)),
@@ -99,7 +107,7 @@ class AppController extends ChangeNotifier {
   );
 
   Dhikr get featuredDhikr {
-    final now = DateTime.now();
+    final now = currentTime;
     return items[(now.year + now.month + now.day) % items.length];
   }
 
@@ -387,7 +395,7 @@ class AppController extends ChangeNotifier {
     final savedGoal = (await preferences.getInt(_tasbeehGoalKey)) ?? 33;
     tasbeehGoal = const [0, 33, 100].contains(savedGoal) ? savedGoal : 33;
 
-    final today = _dateKey(DateTime.now());
+    final today = _dateKey(currentTime);
     final savedDate = await preferences.getString(_progressDateKey);
     if (savedDate == today) {
       final rawCounts = await preferences.getString(_countsKey);
@@ -429,7 +437,7 @@ class AppController extends ChangeNotifier {
     final preferences = _preferences;
     if (preferences == null) return;
     await preferences.setString(_countsKey, jsonEncode(_counts));
-    await preferences.setString(_progressDateKey, _dateKey(DateTime.now()));
+    await preferences.setString(_progressDateKey, _dateKey(currentTime));
   }
 
   String _dateKey(DateTime value) =>

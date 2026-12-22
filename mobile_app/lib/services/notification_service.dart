@@ -15,24 +15,21 @@ class NotificationService {
   static const int _hourlyIdBase = 2400;
   static const int _testNotificationId = 2499;
 
-  static const List<({String title, String body})> _copies = [
-    (
-      title: 'وردك الصباحي',
-      body: 'رضيت بالله ربًّا، وبالإسلام دينًا، وبمحمد ﷺ نبيًّا.',
-    ),
-    (
-      title: 'لحظة حفظ وطمأنينة',
-      body:
-          'بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء، وهو السميع العليم.',
-    ),
-    (title: 'بعد الصلاة', body: 'اللهم أعنّي على ذكرك، وشكرك، وحسن عبادتك.'),
-    (
-      title: 'دعاء من القرآن',
-      body:
-          '﴿لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ﴾',
-    ),
-    (title: 'قبل أن تنام', body: 'باسمك اللهم أموت وأحيا.'),
+  static const List<String> _morningCopies = [
+    'رضيت بالله ربًّا، وبالإسلام دينًا، وبمحمد ﷺ نبيًّا.',
+    'بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء، وهو السميع العليم.',
   ];
+
+  static const List<String> _generalCopies = [
+    '﴿رَبِّ زِدْنِي عِلْمًا﴾',
+    'اللهم إنك عفو تحب العفو، فاعفُ عني.',
+    '﴿رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا﴾',
+    'اللهم لا سهل إلا ما جعلته سهلًا، وأنت تجعل الحَزْن إذا شئت سهلًا.',
+    '﴿لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ﴾',
+    'اللهم رحمتك أرجو، فلا تكلني إلى نفسي طرفة عين، وأصلح لي شأني كله، لا إله إلا أنت.',
+  ];
+
+  static const _sleepCopy = 'باسمك اللهم أموت وأحيا.';
 
   final FlutterLocalNotificationsPlugin _plugin;
 
@@ -112,7 +109,7 @@ class NotificationService {
     for (var hour = 0; hour < 24; hour++) {
       if (_isQuietHour(hour, quietStartHour, quietEndHour)) continue;
 
-      final copy = _copies[hour % _copies.length];
+      final copy = _copyForHour(hour);
       var next = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour);
       if (!next.isAfter(now)) {
         next = tz.TZDateTime(tz.local, now.year, now.month, now.day + 1, hour);
@@ -147,7 +144,7 @@ class NotificationService {
     await _ensureInitialized();
     if (!_initialized) return;
 
-    final copy = _copies[DateTime.now().hour % _copies.length];
+    final copy = _copyForHour(DateTime.now().hour);
     await _plugin.show(
       id: _testNotificationId,
       title: 'تجربة تذكير وِرد',
@@ -164,6 +161,22 @@ class NotificationService {
     await _ensureInitialized();
     if (!_initialized) return;
     await _plugin.openAppNotificationSettings();
+  }
+
+  ({String title, String body}) _copyForHour(int hour) {
+    if (hour >= 5 && hour < 10) {
+      return (
+        title: 'وردك الصباحي',
+        body: _morningCopies[hour % _morningCopies.length],
+      );
+    }
+    if (hour >= 21 || hour < 5) {
+      return (title: 'قبل أن تنام', body: _sleepCopy);
+    }
+    return (
+      title: 'حان وقت وردك',
+      body: _generalCopies[hour % _generalCopies.length],
+    );
   }
 
   Future<void> _ensureInitialized() async {
